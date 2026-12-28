@@ -105,7 +105,7 @@ sequenceDiagram
     WebC-->>UI: ลายเซ็น base32
     UI-->>Staff: ป้าย SVG + QR (site/?s=...) + code6
     Staff->>UI: พิมพ์ / บันทึก PDF / PNG / การ์ดรถ
-    UI-->>Staff: TXT ที่ต้องตั้ง: _key.{host} = v=bp1; k={pubhex}; n={project}
+    UI-->>Staff: TXT ที่ต้องตั้ง: _key.{host} = v=bp1, k={pubhex}, n={project}
     Staff->>DNS: สร้าง/อัปเดตเรคคอร์ด TXT
     UI->>DNS: ปุ่ม "เช็กว่า DNS ตรงกับรหัสนี้"
     DNS-->>UI: กุญแจตรง / ไม่ตรง / ยังไม่เจอ
@@ -126,7 +126,7 @@ sequenceDiagram
     V->>Scan: อ่าน QR
     Scan-->>V: 2:{house}:{cycleId}:{cgg}:{sig}
     V->>DoH: GET ?name=_key.{host}&type=TXT
-    DoH-->>V: v=bp1; k={pubhex}; n={project}
+    DoH-->>V: v=bp1, k={pubhex}, n={project}
     V->>Ed: verify(sig, "CF2:{house}:{cycleId}:{cgg}", pub)
     alt ลายเซ็นถูกต้อง และอยู่ในงวดปัจจุบัน
         V-->>Crew: ป้ายถูกต้อง (เขียว) + รูปหน้าตาป้ายที่ควรเป็น
