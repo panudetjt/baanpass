@@ -137,36 +137,49 @@ sequenceDiagram
     end
 ```
 
-### Flowchart การใช้งาน
+### Flowchart การใช้งาน (Swimlane แยก stakeholder)
 
 ```mermaid
-flowchart TD
-    Start([เปิดใช้งานเว็บ]) --> Who{เป็นเจ้าหน้าที่?}
+flowchart LR
+    subgraph Staff["เจ้าหน้าที่ (Staff)"]
+        direction TB
+        S1["เปิด /office/"] --> S2["กรอกรหัส / รับลิงก์"]
+        S2 --> S3{"เลือกหน้าจอ"}
+        S3 --> S4["ออกป้าย: งวด · บ้าน/CSV · ขนาด"]
+        S3 --> S5["การ์ดรถขยะ"]
+        S3 --> S6["ตรวจป้าย"]
+        S4 --> S7["พิมพ์/แจกป้าย<br/>PDF · PNG · การ์ด"]
+        S4 --> S8["คัดลอก DNS TXT<br/>ไปตั้งใน Cloudflare"]
+    end
 
-    Who -->|ไม่ใช่| Verifier["/ ตรวจป้ายส่วนกลาง"]
-    Who -->|ใช่| Office["/office/"]
+    subgraph Office["ระบบ /office/ (Web App)"]
+        direction TB
+        O1["ตรวจ gate + fingerprint"] --> O2["สร้างลายงวด + QR Ed25519<br/>+ code6"]
+        O2 --> O3["สร้าง SVG / PNG / PDF<br/>+ การ์ดรถ"]
+        O2 --> O4{"DNS TXT ตรงกับคีย์?"}
+        O1 --> O5["ตรวจ QR / รหัส 6 หลัก"]
+    end
 
-    Office --> Gate{มีรหัสลับที่ถูกต้อง?}
-    Gate -->|ไม่มี| QGate["กรอกรหัสผ่านหน้า gate<br/>หรือเปิดลิงก์เจ้าหน้าที่ #secret=..."]
-    QGate --> Gate
-    Gate -->|มี| Mode{เลือกหน้าจอ}
+    subgraph DNSLane["Cloudflare DNS"]
+        direction TB
+        D1["TXT _key.{host}<br/>v=bp1, k={pubhex}, n={project}"]
+    end
 
-    Mode -->|ออกป้าย| Sign["เลือกงวด · รอบบิล · บ้าน/CSV · ขนาด A4/A5/A6"]
-    Sign --> Out["พิมพ์ / PDF / PNG"]
-    Sign --> DNSChk{"TXT _key.{host} ตรงกับคีย์?"}
-    DNSChk -->|ยังไม่มี / ไม่ตรง| Fix["คัดลอก Name + Content ไปสร้าง DNS TXT"]
-    DNSChk -->|ตรง| Ready["พร้อมแจกป้าย"]
-    Fix --> DNSChk
+    subgraph VerifyLane["ผู้ตรวจ / หน้า / (Verifier)"]
+        direction TB
+        V1["สแกน QR / อัปโหลดรูป<br/>หรือเปิดลิงก์ ?s="] --> V2["ดึงกุญแจผ่าน DoH"]
+        V2 --> V3["ตรวจ Ed25519 + ช่วงงวด"]
+        V3 --> V4{"ผลการตรวจ"}
+        V4 --> V5["ผ่าน: ป้ายถูกต้อง"]
+        V4 --> V6["เตือน: หมดอายุ/ล่วงหน้า"]
+        V4 --> V7["ปฏิเสธ: ปลอม/อ่านไม่ได้"]
+    end
 
-    Mode -->|การ์ดรถขยะ| Card["พิมพ์การ์ด A4 แนวนอน"]
-    Mode -->|ตรวจป้าย| Verify["สแกน QR / กรอกรหัส 6 หลัก"]
-
-    Verifier --> ScanQC["สแกน QR หรือเปิด ?s="]
-    ScanQC --> Judge["ตรวจ Ed25519 + ช่วงงวด"]
-    Judge --> Result{"ผลการตรวจ"}
-    Result -->|ผ่าน| Pass["ป้ายถูกต้อง"]
-    Result -->|หมดอายุ/ล่วงหน้า| Warn["เตือน"]
-    Result -->|ไม่ตรง/อ่านไม่ได้| Fail["ป้ายปลอม"]
+    Staff <-->|ใช้ /office/ · รับป้าย + QR + ไฟล์| Office
+    Office -->|เช็ก TXT| DNSLane
+    Staff -->|ตั้ง TXT| DNSLane
+    DNSLane -->|DoH TXT| VerifyLane
+    Office -->|QR / ?s= / รหัส 6 หลัก| VerifyLane
 ```
 
 ## โครงสร้างโปรเจกต์
