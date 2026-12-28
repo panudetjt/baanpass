@@ -58,7 +58,7 @@ nav{display:flex;gap:4px;flex-wrap:wrap}nav a{padding:10px 12px;border-radius:6p
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.acts button{flex:1 1 150px;background:#3a3e43;border-color:#8b9198;color:#fff}.acts .go{background:#fff;color:#16181b;border-color:#fff}
 .panel{padding:20px max(16px,3vw) 32px;display:grid;gap:18px;align-content:start}
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.panel input:not([type=checkbox]),.panel select,.panel textarea{width:100%}
-#vhouse,#house{font-weight:700}.hrow{display:flex;gap:10px;align-items:center}.hrow #prefix,.hrow #vpre{flex:0 0 92px;width:92px}.hrow input:last-child{flex:1}.panel .hint{margin-top:6px}summary{cursor:pointer;font-weight:700;min-height:44px;padding:10px 0}.keyrow{display:flex;gap:6px}.keyrow button{flex:none}.chk{display:flex;gap:8px;align-items:center;font-weight:500;min-height:44px;margin:0}.chk input{width:20px;height:20px}
+#vhouse,#house{font-weight:700}.hrow{display:flex;gap:10px;align-items:center}.hrow #prefix,.hrow #vpre{flex:0 0 92px;width:92px}.hrow input:last-child{flex:1}.panel .hint{margin-top:6px}#stockmsg i{display:inline-block;width:1.1em;height:1.1em;margin-inline-end:6px;vertical-align:-.2em;border:1px solid var(--line);border-radius:3px}#finmsg{margin:8px 0 0;padding-inline-start:20px}#finmsg:empty{display:none}summary{cursor:pointer;font-weight:700;min-height:44px;padding:10px 0}.keyrow{display:flex;gap:6px}.keyrow button{flex:none}.chk{display:flex;gap:8px;align-items:center;font-weight:500;min-height:44px;margin:0}.chk input{width:20px;height:20px}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}thead th{font-size:14px;color:var(--mut)}
 @media(min-width:960px){#v-sign{grid-template-columns:400px minmax(0,1fr);min-height:calc(100vh - 68px)}.panel{order:-1;padding-inline:max(16px,3vw) 24px}.stage .in{position:sticky;top:14px}}
 </style>
@@ -87,7 +87,12 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:start;
 <div><span class="lab">ออกป้ายให้</span><div class="seg" id="batch"><button data-v="1">บ้านเดียว</button><button data-v="n">หลายหลัง (CSV)</button></div></div>
 <div><span class="lab" id="hl">บ้านเลขที่</span><div class="hrow"><input id="prefix" inputmode="numeric" maxlength="12" autocomplete="off" aria-label="เลขหน้าทับ"><b>/</b><input id="house" inputmode="numeric" maxlength="12" autocomplete="off" aria-label="เลขหลังทับ"></div><p class="hint" id="hhint"></p></div>
 <div id="fn"><label for="csv">รายชื่อบ้านที่จ่ายแล้ว</label><textarea id="csv" rows="7" spellcheck="false"></textarea><p class="hint" id="csvmsg"></p><label class="lab" for="file" style="margin-top:8px">หรือเลือกไฟล์ .csv</label><input type="file" id="file" accept=".csv,.txt,text/csv,text/plain"></div>
-<div><span class="lab">ขนาดป้าย</span><div class="seg" id="size"><button data-v="A4">A4 รั้วใหญ่</button><button data-v="A5">A5 (2 ต่อแผ่น)</button><button data-v="A6">A6 แขวนถัง (4 ต่อแผ่น)</button></div><p class="hint" id="sizemsg"></p></div>
+<div><span class="lab">กระดาษ</span><div class="seg" id="paper"><button data-v="plain">ธรรมดา</button><button data-v="photo">โฟโต้ (พิมพ์สี)</button></div>
+<label class="chk" id="bleedRow"><input type="checkbox" id="bleed">พิมพ์เต็มขอบ (borderless)</label><p class="hint" id="papermsg"></p></div>
+<div><span class="lab">สีเนื้อกระดาษ</span><div class="seg" id="stock"><button data-v="white">กระดาษขาว</button><button data-v="color">กระดาษสี</button></div><p class="hint" id="stockmsg"></p></div>
+<div><span class="lab">ขนาดป้าย</span><div class="seg" id="size"><button data-v="A4">A4 รั้วใหญ่</button><button data-v="A5">A5 (2 ต่อแผ่น)</button><button data-v="A6">A6 แขวนถัง (4 ต่อแผ่น)</button><button data-v="4x6">4×6 นิ้ว</button><button data-v="5x7">5×7 นิ้ว</button></div><p class="hint" id="sizemsg"></p></div>
+<div><span class="lab">เคลือบพลาสติก</span><div class="seg" id="lam"><button data-v="0">ไม่เคลือบ</button><button data-v="1">เคลือบ</button></div></div>
+<div><span class="lab">รูเจาะ</span><div class="seg" id="holes"><button data-v="2">ด้านบน 2 รู</button><button data-v="4">บนและล่าง 4 รู</button><button data-v="0">ไม่เจาะ</button></div><ol class="hint" id="finmsg"></ol></div>
 <div><div id="siteRow"><label for="site">ที่อยู่เว็บตรวจป้าย (ฝังใน QR)</label><input id="site" inputmode="url" autocomplete="off" spellcheck="false"><p class="hint">ตั้งครั้งเดียวก่อนพิมพ์ ถ้าเปลี่ยนทีหลัง QR บนป้ายเก่าจะเปิดไม่ได้</p></div>
 <details class="dns"><summary>ค่า DNS สำหรับหน้าตรวจป้าย</summary><p class="hint">ต้องมีเรคคอร์ด TXT นี้ มือถือทุกเครื่องถึงจะสแกนรู้ผล แก้อีกทีเฉพาะตอนเปลี่ยนรหัสลับหรือชื่อโครงการ</p>
 <label for="dnsN" style="margin-top:8px">Name</label><span class="keyrow"><input id="dnsN" readonly><button type="button" data-copy="dnsN">คัดลอก</button></span>
@@ -3091,21 +3096,48 @@ function wireCam(b,video,file,msg,onText){const cam=camera(video,onText,on=>{b.t
 <script>
 {
 
-/* ป้ายเต็มใบ */
-function sign(W,H,o,cy,h){const Z=H*.8,F=H-Z,u=Math.min(W/200,F/57.4),q=41*u,e=Math.max(6,W*.04),er=Math.min(4.2,W*.034),qx=W-Math.max(19*u,e+er+1.6)-q,tx=Math.max(17*u,e+er+1.4),tm=qx-tx-6*u;
- const hole=(x,y)=>{const r=er;return[P(disc(x,y,r),'#fff',{stroke:'#111',sw:.3}),P(`M${x-r*.6} ${y}h${r*1.2}M${x} ${y-r*.6}v${r*1.2}`,'',{stroke:'#111',sw:.3})]};
+/* ลายป้าย ไม่รวมขอบขาวและแถบเจาะรู */
+function sign(W,H,o,cy,h){const F=Math.max(H*.2,W*.287),Z=H-F,u=Math.min(W/200,F/57.4),q=41*u,tx=10*u,qx=W-10*u-q,tm=qx-tx-6*u;
  return[P(rect(0,0,W,H),'#fff'),...zone(W,Z,o,cy),P(rect(0,Z,W,.8*u),'#111'),
   T(tx,Z+9*u,4.6*u,'บ้านเลขที่',{}),big(tx,Z+38*u,26*u,tm,h.house,{}),
   line(tx,Z+46*u,5*u,tm,S.project||' ',{}),line(tx,Z+53*u,5*u,tm,`รอบ ${cy.text} · ใช้ถึง ${cy.until}`,{}),
-  qr(h.url||S.site,qx,Z+3.4*u,q),T(qx+q/2,Z+53.5*u,8.4*u,h.code.slice(0,3)+' '+h.code.slice(3),{f:'n',a:'middle'}),
-  ...[[e,e],[W-e,e],[e,H-e],[W-e,H-e]].flatMap(([x,y])=>hole(x,y))]}
+  qr(h.url||S.site,qx,Z+3.4*u,q),T(qx+q/2,Z+53.5*u,8.4*u,h.code.slice(0,3)+' '+h.code.slice(3),{f:'n',a:'middle'})]}
 
-/* ---------- 4. หน้ากระดาษ: เว้นขอบ 5 มม. กันเครื่องพิมพ์ตัดขอบ ---------- */
-const SZ={A4:{W:200,H:287,pw:210,ph:297,at:[[0,0]]},A5:{W:143.5,H:200,pw:297,ph:210,at:[[0,0],[1,0]]},A6:{W:100,H:143.5,pw:210,ph:297,at:[[0,0],[1,0],[0,1],[1,1]]}};
-function sheet(list){const z=SZ[S.size],kids=[P(rect(0,0,z.pw,z.ph),'#fff')];
- list.forEach((h,i)=>{const[a,b]=z.at[i],x=5+a*z.W,y=5+b*z.H;kids.push(G(x,y,1,sign(z.W,z.H,cur.o,cur.cy,h)),P(rect(x,y,z.W,z.H),'',{stroke:'#777',sw:.25,dash:[2,1.5]}))});
+/* กระดาษสี: เครื่องพิมพ์ทั่วไปไม่มีหมึกขาว สีอ่อนของคู่สีจึงมาจากเนื้อกระดาษ และพิมพ์เฉพาะสีเข้ม
+   ตอนพิมพ์: สีกระดาษ -> ขาว (ไม่ลงหมึก) ; ตอนดูตัวอย่าง: ขาว -> สีกระดาษ */
+const stockOf=o=>{const p=PAL[o.c];return p.light?{c:p.g,n:p.n,ink:p.i}:{c:p.k,n:p.i,ink:p.n}};
+const recol=(l,a,b)=>{const f=v=>v&&v.toLowerCase()===a.toLowerCase()?b:v;return l.map(q=>({...q,...(q.fill&&{fill:f(q.fill)}),...(q.stroke&&{stroke:f(q.stroke)}),...(q.kids&&{kids:recol(q.kids,a,b)})}))};
+const signInk=(z,o,cy,h)=>{const k=sign(z.W,z.H,o,cy,h);return S.stock==='color'?recol(k,stockOf(o).c,'#fff'):k};
+const onStock=(k,o)=>S.stock==='color'?recol(k,'#fff',stockOf(o).c):k;
+
+/* ---------- 4. หน้ากระดาษ ----------
+   cell = แผ่นหารจำนวนป้าย > piece = ใบหลังตัด > ลายป้าย ซึ่งห่างรอยตัด 5 มม. จึงตัดเบี้ยวได้และกันเครื่องพิมพ์ตัดขอบ
+   แถบเจาะ BAND ใช้กับที่เจาะ 2 รูมาตรฐาน ISO 838: รู 6 มม. ห่างกัน 80 มม. จุดกลางลึก 12 มม.
+   ไม่เคลือบ: แถบเป็นกระดาษติดกับใบ ; เคลือบ: ตัดแถบทิ้ง แล้วเว้นเป็นฟิล์มใส รูจึงไม่โดนกระดาษ
+   GAP = ฟิล์มระหว่างใบ; ขนาดทั้งหมดคิดให้วางกลับในซอง A4 (216×303) ได้พอดี */
+const SZ={A4:{pw:210,ph:297,nx:1,ny:1},A5:{pw:297,ph:210,nx:2,ny:1},A6:{pw:210,ph:297,nx:2,ny:2},'4x6':{pw:101.6,ph:152.4,nx:1,ny:1,photo:1},'5x7':{pw:127,ph:177.8,nx:1,ny:1,photo:1}};
+const BAND=21,GAP=8,MG=5,PUNCH={x:40,y:12,r:3};
+function sz(){const z=SZ[S.size],n=z.nx*z.ny,lam=S.lam==='1',top=S.holes!=='0',bot=S.holes==='4',full=S.paper==='photo'&&S.bleed&&n===1,m=full?0:MG,cw=z.pw/z.nx,ch=z.ph/z.ny;
+ const wx=lam&&z.nx>1?GAP/2:0,wy=lam&&!top&&z.ny>1?GAP/2:0,wt=lam&&top?BAND:0,wb=lam&&bot?BAND:0,PW=cw-wx,PH=ch-wy-wt-wb,at=top?lam?MG:BAND:m,ab=bot?lam?MG:BAND:m;
+ return{...z,n,lam,top,bot,full,m,cw,ch,wx,wy,wt,wb,PW,PH,at,W:PW-2*m,H:PH-at-ab}}
+const ring=(x,y)=>[P(disc(x,y,PUNCH.r),'#fff',{stroke:'#111',sw:.3}),P(`M${f2(x-2)} ${f2(y)}h4M${f2(x)} ${f2(y-2)}v4`,'',{stroke:'#111',sw:.25})];
+const holesAt=(z,y)=>[-1,1].flatMap(i=>ring(z.PW/2+i*PUNCH.x,y));
+/* ใบหลังตัด: ลาย + แถบเจาะหรือเครื่องหมายกึ่งกลาง ; สามเหลี่ยมใช้เล็งกับขีดกลางของที่เจาะ */
+function piece(z,art){const c=z.PW/2,b=z.PH,tri=(y,d)=>P(poly([[c-2,y],[c+2,y],[c,y+d]]),'#111'),k=[P(rect(0,0,z.PW,z.PH),'#fff'),G(z.m,z.at,1,art)];
+ if(z.lam){if(z.top)k.push(tri(1,3));if(z.bot)k.push(tri(b-1,-3))}
+ else{if(z.top)k.push(...holesAt(z,PUNCH.y),tri(9.5,-3.5),T(c,15,3.2,'กึ่งกลางที่เจาะ 2 รู',{a:'middle'}));if(z.bot)k.push(...holesAt(z,b-PUNCH.y),tri(b-9.5,3.5),T(c,b-12.5,3.2,'กึ่งกลางที่เจาะ 2 รู',{a:'middle'}))}
+ return k}
+function sheet(list){const z=sz(),kids=[P(rect(0,0,z.pw,z.ph),'#fff')],V=[],Hz=[],band=(x,y,w,h)=>kids.push(P(rect(x,y,w,h),'#e6e6e6')),note=y=>{for(let c=0;c<z.nx;c++)kids.push(T((c+.5)*z.cw,y,4,'ตัดแถบเทาทิ้งก่อนเคลือบ',{a:'middle'}))};
+ list.forEach((h,i)=>{const c=i%z.nx,r=Math.floor(i/z.nx);kids.push(G(c*z.cw+(c?z.wx:0),r*z.ch+(r?z.wy:0)+z.wt,1,piece(z,signInk(z,cur.o,cur.cy,h))))});
+ for(let c=1;c<z.nx;c++){if(z.wx){band(c*z.cw-z.wx,0,GAP,z.ph);V.push(c*z.cw-z.wx,c*z.cw+z.wx)}else V.push(c*z.cw)}
+ for(let r=0;r<z.ny;r++){const y=r*z.ch;if(z.wt){band(0,y,z.pw,BAND);note(y+13);if(r&&!z.wb)Hz.push(y);Hz.push(y+BAND)}else if(r){if(z.wy){band(0,y-z.wy,z.pw,GAP);Hz.push(y-z.wy,y+z.wy)}else Hz.push(y)}
+  if(z.wb){band(0,y+z.ch-BAND,z.pw,BAND);note(y+z.ch-BAND+13);Hz.push(y+z.ch-BAND)}}
+ const d=V.map(x=>`M${f2(x)} 0V${z.ph}`).join('')+Hz.map(y=>`M0 ${f2(y)}H${z.pw}`).join('');if(d)kids.push(P(d,'',{stroke:'#111',sw:.35,dash:[3,2]}));
  return{w:z.pw,h:z.ph,kids}}
-const chunks=()=>{const n=SZ[S.size].at.length,a=[];for(let i=0;i<houses.length;i+=n)a.push(houses.slice(i,i+n));return a};
+/* ภาพใบที่ทำเสร็จ ใช้เป็นตัวอย่างบนจอ ; เคลือบแล้วเห็นขอบฟิล์มและรู */
+function done(o,cy,h){const z=sz(),k=onStock(piece(z,sign(z.W,z.H,o,cy,h)),o);if(!z.lam)return{W:z.PW,H:z.PH,kids:k};
+ const s=3,t=z.top?BAND:s,b=z.bot?BAND:s,W=z.PW+2*s,H=z.PH+t+b;return{W,H,kids:[P(rect(0,0,W,H),'#d5e3ea'),G(s,t,1,k),...(z.top?[G(s,0,1,holesAt(z,PUNCH.y))]:[]),...(z.bot?[G(s,0,1,holesAt(z,H-PUNCH.y))]:[])]}}
+const chunks=()=>{const n=sz().n,a=[];for(let i=0;i<houses.length;i+=n)a.push(houses.slice(i,i+n));return a};
 function card(){const c=cur,k=[P(rect(0,0,287,200),'#fff'),P(rect(0,0,287,24),'#16181b'),line(8,16,11,130,'ป้ายที่ผ่านในงวดนี้',{fill:'#fff'}),line(279,10.5,6.5,130,S.project||' ',{fill:'#fff',a:'end'}),line(279,19.5,6.5,130,'รอบ '+c.cy.text,{fill:'#fff',a:'end'})];
  const w=112,h=w*1.148,p=PAL[c.o.c];
  k.push(G(8,32,1,zone(w,h,c.o,c.cy)),P(disc(20,179,11),'#0a6b3d'),P('M14 179l4.5 5l8 -10','',{stroke:'#fff',sw:3}),line(36,177,12,84,'อยู่ในรอบสิทธิ์',{}),line(36,187,6,84,'ใช้ได้ถึง '+c.cy.until,{}));
@@ -3125,27 +3157,29 @@ function filt(m,id,mm=1){if(m==='normal')return'';let b;
  if(m==='far'){const[x,y]=blurMM(),l=$('light').value,F=l==='dawn'?[.3,.02]:l==='glare'?[.62,.36]:[1,0];b=`<feGaussianBlur stdDeviation="${f2(x*mm)} ${f2(y*mm)}"/><feComponentTransfer>${['R','G','B'].map(c=>`<feFunc${c} type="linear" slope="${F[0]}" intercept="${F[1]}"/>`).join('')}</feComponentTransfer>`}
  else b=`<feColorMatrix type="matrix" values="${MX[m]}"/>`;
  return`<filter id="${id}" x="-15%" y="-10%" width="130%" height="120%" color-interpolation-filters="${m==='gray'||m==='deut'?'linearRGB':'sRGB'}">${b}</filter>`}
-function simSign(d,h,m){const z=SZ[S.size],id='f'+(++uid),f=filt(m,id);return`<svg viewBox="0 0 ${z.W} ${z.H}" role="img" aria-label="ป้ายงวด ${esc(d.cy.text)}"><defs>${f}</defs><g${f?` filter="url(#${id})"`:''}>${svgOf(sign(z.W,z.H,d.o,d.cy,h))}</g></svg>`}
-function scene(){const z=SZ[S.size],id='f'+(++uid),d=+$('dist').value,w=Math.min(620,$('view').clientWidth||340),touch=matchMedia('(pointer:coarse)').matches;
+function simSign(d,h,m){const z=done(d.o,d.cy,h),id='f'+(++uid),f=filt(m,id);return`<svg viewBox="0 0 ${z.W} ${z.H}" role="img" aria-label="ป้ายงวด ${esc(d.cy.text)}"><defs>${f}</defs><g${f?` filter="url(#${id})"`:''}>${svgOf(z.kids)}</g></svg>`}
+function scene(){const z=done(cur.o,cur.cy,houses[at]),id='f'+(++uid),d=+$('dist').value,w=Math.min(620,$('view').clientWidth||340),touch=matchMedia('(pointer:coarse)').matches;
  const field=w/(touch?6.3:3.78)*d*1000/(touch?350:600),VW=Math.min(field,9000),VH=VW*.5,l=$('light').value,sky={day:'#bcd9ea',dawn:'#2b3350',glare:'#fdf3d8'}[l],wall={day:'#d9d2c6',dawn:'#3c3b42',glare:'#f6eedd'}[l],gate={day:'#6d7378',dawn:'#25282d',glare:'#a9abaa'}[l],road={day:'#55585c',dawn:'#1b1d21',glare:'#b0aca3'}[l];
  let bars='';for(let x=-1500;x<=1500;x+=150)bars+=`<rect x="${x-18}" y="-900" width="36" height="1750" fill="${gate}"/>`;
- return`<svg viewBox="${-VW/2} ${-VH*.55} ${VW} ${VH}" role="img" aria-label="ป้ายบนรั้วบ้านที่ระยะ ${d} เมตร"><defs>${filt('far',id)}</defs><rect x="-6000" y="-6000" width="12000" height="12000" fill="${sky}"/><path d="M-6000 -1050H-1650V-1250H-1500V850H-6000ZM6000 -1050H1650V-1250H1500V850H6000Z" fill="${wall}"/><rect x="-1500" y="-900" width="3000" height="70" fill="${gate}"/><rect x="-1500" y="700" width="3000" height="70" fill="${gate}"/>${bars}<rect x="-6000" y="850" width="12000" height="6000" fill="${road}"/><g transform="translate(${-z.W/2} ${-z.H/2})"><g filter="url(#${id})">${svgOf(sign(z.W,z.H,cur.o,cur.cy,houses[at]))}</g></g></svg>`}
+ return`<svg viewBox="${-VW/2} ${-VH*.55} ${VW} ${VH}" role="img" aria-label="ป้ายบนรั้วบ้านที่ระยะ ${d} เมตร"><defs>${filt('far',id)}</defs><rect x="-6000" y="-6000" width="12000" height="12000" fill="${sky}"/><path d="M-6000 -1050H-1650V-1250H-1500V850H-6000ZM6000 -1050H1650V-1250H1500V850H6000Z" fill="${wall}"/><rect x="-1500" y="-900" width="3000" height="70" fill="${gate}"/><rect x="-1500" y="700" width="3000" height="70" fill="${gate}"/>${bars}<rect x="-6000" y="850" width="12000" height="6000" fill="${road}"/><g transform="translate(${-z.W/2} ${-z.H/2})"><g filter="url(#${id})">${svgOf(z.kids)}</g></g></svg>`}
 
 /* ---------- 6. สถานะ ---------- */
 const SAMPLE='หมู่บ้านร่มไม้ชายคลอง',DEMO='demo-key-เปลี่ยนก่อนใช้จริง',LS='cf-sign-v2';
 let now=new Date();
 const nearest=t=>{const x=idxOf(t,now),c=cyc(t,x);return Math.max(1,(c.end-now)/864e5<=14?x+1:x)};
-const S={type:'h',x:nearest('h'),project:SAMPLE,secret:DEMO,batch:'1',prefix:'999',site:'https://'+HOME,house:'123',csv:'บ้านเลขที่,สถานะ\n999/101,จ่ายแล้ว\n999/104,จ่ายแล้ว\n999/107,จ่ายแล้ว\n999/112,จ่ายแล้ว\n999/118,ค้างชำระ\n999/123,จ่ายแล้ว\n999/125,จ่ายแล้ว',size:'A4',mode:'normal',remember:false};
+const FIN={paper:['plain','photo'],stock:['white','color'],lam:['0','1'],holes:['2','4','0']};
+const fixFin=()=>{for(const k in FIN)if(!FIN[k].includes(S[k]))S[k]=FIN[k][0];if(SZ[S.size].photo&&S.paper!=='photo')S.size=S.size==='4x6'?'A6':'A5'};
+const S={type:'h',x:nearest('h'),project:SAMPLE,secret:DEMO,batch:'1',prefix:'999',site:'https://'+HOME,house:'123',csv:'บ้านเลขที่,สถานะ\n999/101,จ่ายแล้ว\n999/104,จ่ายแล้ว\n999/107,จ่ายแล้ว\n999/112,จ่ายแล้ว\n999/118,ค้างชำระ\n999/123,จ่ายแล้ว\n999/125,จ่ายแล้ว',size:'A4',paper:'plain',stock:'white',bleed:false,lam:'0',holes:'2',mode:'normal',remember:false};
 let lost=false;
 try{let o=JSON.parse(localStorage.getItem(LS)||'null');if(!o){const v=JSON.parse(localStorage.getItem('cf-sign-v1')||'{}');o={};for(const k of['project','size','remember','secret','custom'])if(v[k]!==undefined)o[k]=v[k]}
- for(const k of['type','project','batch','house','csv','size','remember','prefix','site'])if(typeof o[k]===typeof S[k])S[k]=o[k];if(o.secret)S.secret=o.secret;else if(o.custom){S.secret='';lost=true}S.prefix=normHouse(S.prefix).replace(/\/+$/,'');if(S.house.includes('/')){const k=S.house.lastIndexOf('/');S.prefix=S.house.slice(0,k);S.house=S.house.slice(k+1)}if(S.site==='https://check.panudet.dev')S.site='https://baanpass.panudet.dev';if(!SZ[S.size])S.size='A4';if(!/^[hqm]$/.test(S.type))S.type='h';S.x=nearest(S.type)}catch{}
+ for(const k of['type','project','batch','house','csv','size','paper','stock','bleed','lam','holes','remember','prefix','site'])if(typeof o[k]===typeof S[k])S[k]=o[k];if(o.secret)S.secret=o.secret;else if(o.custom){S.secret='';lost=true}S.prefix=normHouse(S.prefix).replace(/\/+$/,'');if(S.house.includes('/')){const k=S.house.lastIndexOf('/');S.prefix=S.house.slice(0,k);S.house=S.house.slice(k+1)}if(S.site==='https://check.panudet.dev')S.site='https://baanpass.panudet.dev';if(!SZ[S.size])S.size='A4';fixFin();if(!/^[hqm]$/.test(S.type))S.type='h';S.x=nearest(S.type)}catch{}
 /* hosted = เปิดเป็นเว็บจริง (ไม่ใช่ในกรอบหรือไฟล์ในเครื่อง) ; QR และลิงก์ชี้กลับมาที่โดเมนนี้เอง */
 const hosted=/^https?:$/.test(location.protocol)&&self===top&&!self.claude,HOST=hosted&&!TEMP.test(location.hostname);
 if(HOST)S.site=location.origin;
 S.s='';S.view='';let mem=S.secret!==DEMO?S.secret:'',hold='',touched=false;
 /* ---------- URL <-> ฟอร์ม ----------
-   ?view=sign|card|verify &project &prefix &cycle=h|q|m &period=2027-H1 &size=A4|A5|A6 &house | &houses=1,2,3
-   &sim=far|fade|gray|cmp &dist &speed &light &cvd &through &vhouse &vperiod &code   #secret=รหัสลับ
+   ?view=sign|card|verify &project &prefix &cycle=h|q|m &period=2027-H1 &size=A4|A5|A6|4x6|5x7 &paper=plain|photo &stock=white|color &bleed=0|1 &lam=0|1 &holes=2|4|0 &house | &houses=1,2,3
+   &sim=sheet|far|fade|gray|cmp &dist &speed &light &cvd &through &vhouse &vperiod &code   #secret=รหัสลับ
    ?s=...  คือข้อมูลจาก QR บนป้าย */
 let lastURL='';const dec=v=>{try{return decodeURIComponent(v)}catch{return v}};
 const SIM={far:['dist','speed','light'],gray:['cvd'],cmp:['through','dist','speed','light']};
@@ -3157,7 +3191,7 @@ function applyURL(){const q=readURL();lastURL=location.href;const known=Object.k
  if(q.secret&&!S.s&&q.secret!==S.secret){S.secret=q.secret;lost=false;if(mem&&mem!==q.secret){hold=mem;S.remember=false}else{S.remember=true;mem=q.secret}notice()}
  if(q.site&&!HOST)S.site=cleanSite(q.site);if('project'in q)S.project=q.project.slice(0,60);if('prefix'in q)S.prefix=normHouse(q.prefix).replace(/\/+$/,'');
  const c=q.period&&fromId(q.period);if(c){S.type=c.t;S.x=c.x}else if(/^[hqm]$/.test(q.cycle)&&(q.cycle!==S.type||!lastApplied)){S.type=q.cycle;S.x=nearest(S.type)}
- if(SZ[q.size])S.size=q.size;
+ if(Object.hasOwn(SZ,q.size)){S.size=q.size;if(SZ[q.size].photo)S.paper='photo'}for(const k in FIN)if(k in q)S[k]=q[k];if('bleed'in q)S.bleed=q.bleed==='1';fixFin();
  if('houses'in q){S.batch='n';if(shortList(parseCSV(S.csv).list)!==q.houses)S.csv=q.houses.split(',').join('\n')}else if('house'in q){S.batch='1';S.house=q.house.slice(0,12)}
  if(MODES.some(m=>m[0]===q.sim))S.mode=q.sim;else if(known&&!S.s)S.mode='normal';
  for(const k of['dist','speed','light','cvd','through'])if(k in q){const e=$(k),o=e.value;e.value=q[k];if(!e.value)e.value=o}
@@ -3165,8 +3199,9 @@ function applyURL(){const q=readURL();lastURL=location.href;const known=Object.k
  lastApplied=true;return q}
 let lastApplied=false;
 const shortList=l=>{const p=normHouse(S.prefix)+'/';return l.map(h=>p.length>1&&h.startsWith(p)?h.slice(p.length):h).join(',')};
+const finQ=()=>[['paper',S.paper],['stock',S.stock],['bleed',S.bleed?'1':'0'],['lam',S.lam],['holes',S.holes]];
 function makeURL(){const E=v=>encodeURIComponent(v).replace(/%2F/g,'/').replace(/%2C/g,','),a=[['view',S.view]];if(S.s)return location.pathname+'?view=verify&s='+S.s;
- a.push(['project',S.project],['prefix',S.prefix],['cycle',S.type],['period',cyc(S.type,S.x).id],['size',S.size]);
+ a.push(['project',S.project],['prefix',S.prefix],['cycle',S.type],['period',cyc(S.type,S.x).id],['size',S.size],...finQ());
  if(S.batch==='n'){const l=shortList(parseCSV(S.csv).list);if(l.length<6000)a.push(['houses',l])}else a.push(['house',S.house]);
  if(S.mode!=='normal'){a.push(['sim',S.mode]);for(const k of SIM[S.mode]||[])if(S.mode!=='cmp'||k==='through'||$('through').value==='far')a.push([k,$(k).value])}
  if(S.view==='verify'){a.push(['vhouse',$('vhouse').value],['vperiod',$('vcyc').value]);if($('code').value)a.push(['code',$('code').value])}
@@ -3176,7 +3211,7 @@ let wt;function writeURL(push){clearTimeout(wt);if(framed||!touched)return;const
 const writeSoon=()=>{clearTimeout(wt);wt=setTimeout(writeURL,200)};
 async function notice(){const L=$('lk'),sec=S.secret;L.hidden=false;$('lkBack').hidden=!hold;$('lkT').textContent='กำลังเปิดรหัสจากลิงก์…';const f=await fpOf(await pubOf(sec));if(sec!==S.secret)return;
  $('lkT').textContent=hold?'ลิงก์นี้ใช้รหัสคนละชุดกับที่เครื่องนี้จำไว้ (ลายนิ้วมือ '+f+') ถ้าไม่แน่ใจ ถามผู้ส่งก่อน':'พร้อมออกป้าย'+(S.project===SAMPLE?' แต่ยังต้องใส่ชื่อโครงการ':'ของ '+S.project)+' ลายนิ้วมือรหัส '+f}
-const save=()=>{try{const{type,project,batch,house,csv,size,remember,prefix,site}=S;localStorage.setItem(LS,JSON.stringify({type,project,batch,house,csv,size,remember:remember||!!hold,prefix,site,custom:lost||S.secret!==DEMO,secret:hold||(remember&&S.secret!==DEMO?S.secret:undefined)}))}catch{}};
+const save=()=>{try{const{type,project,batch,house,csv,size,paper,stock,bleed,lam,holes,remember,prefix,site}=S;localStorage.setItem(LS,JSON.stringify({type,project,batch,house,csv,size,paper,stock,bleed,lam,holes,remember:remember||!!hold,prefix,site,custom:lost||S.secret!==DEMO,secret:hold||(remember&&S.secret!==DEMO?S.secret:undefined)}))}catch{}};
 let cur=null,houses=[],at=0,run=0;
 
 const full=s=>{const h=normHouse(s);return h&&!h.includes('/')&&/^\d/.test(h)&&normHouse(S.prefix)?normHouse(S.prefix)+'/'+h:h};
@@ -3203,7 +3238,7 @@ async function update(){
  const pub=await pubOf(sec),f=await fpOf(pub);if(my!==run)return;
  cur=c;cur.prevCode=prevCode;houses=list;cur.empty=!p.list.length;cur.fp=f;cur.pub=pub;at=Math.min(at,houses.length-1);show();warnDNS()}
 
-const MODES=[['normal','ปกติ'],['far','ไกล 15 ม.'],['fade','สีซีดแดด'],['gray','ขาว-ดำ'],['cmp','เทียบงวดเก่า']];
+const MODES=[['normal','ปกติ'],['sheet','แผ่นพิมพ์'],['far','ไกล 15 ม.'],['fade','สีซีดแดด'],['gray','ขาว-ดำ'],['cmp','เทียบงวดเก่า']];
 $('modes').innerHTML=MODES.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('');
 const press=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);return lumS(c)},lumS=c=>c.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
@@ -3212,11 +3247,24 @@ const faded=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),m=MX.fad
 
 function show(){
  writeSoon();$('siteRow').hidden=HOST;$('vkey').hidden=hosted&&S.secret===DEMO;$('v6').hidden=hosted&&(!S.secret||S.secret===DEMO);
- for(const k of['type','batch','size'])press(k,S[k]);press('modes',S.mode);
+ for(const k of['type','batch','size','paper','stock','lam','holes'])press(k,S[k]);press('modes',S.mode);
  $('house').hidden=S.batch==='n';$('hl').textContent=S.batch==='n'?'เลขหน้าทับของทุกบ้าน':'บ้านเลขที่';$('hhint').textContent=S.batch==='n'?'ในรายชื่อใส่แค่เลขหลังทับก็ได้'+(shortList(houses.map(h=>h.house)).length>=6000?' (รายชื่อยาวเกินใส่ใน URL)':''):'ถ้าเลขมีตัวอักษร เช่น 12ก ให้ใส่ผ่านหลายหลัง (CSV)';$('vpre').textContent=S.prefix?S.prefix+' /':'';$('fn').hidden=S.batch!=='n';
  const c0=cyc(S.type,S.x),days=Math.round((c0.start-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
  $('when').textContent=days>0?`เริ่มอีก ${days} วัน ใช้ถึง ${c0.until}`:c0.end>=new Date(now.getFullYear(),now.getMonth(),now.getDate())?`งวดปัจจุบัน ใช้ถึง ${c0.until}`:`หมดอายุแล้วเมื่อ ${c0.until}`;$('when').classList.toggle('bad',c0.end<now&&days<0&&!$('when').textContent.startsWith('งวด'));
- const z=SZ[S.size];$('sizemsg').textContent=`ป้ายจริง ${z.W/10} × ${z.H/10} ซม. (หักขอบเครื่องพิมพ์ 5 มม.)`+(S.size==='A6'?' ลายกรอบเริ่มเบลอเมื่อเกิน 10 ม. แต่สีกับรูปทรงยังเห็น':'');
+ const z=sz(),ph=S.paper==='photo',lam=S.lam==='1',cm=v=>+(v/10).toFixed(1);for(const b of $('size').children)b.hidden=!!SZ[b.dataset.v].photo&&!ph;
+ $('sizemsg').textContent=`ลายป้าย ${cm(z.W)} × ${cm(z.H)} ซม.`+(z.full?' เต็มขอบกระดาษ':' มีขอบขาว 5 มม. เผื่อตัด')+(z.W<=110?' ลายกรอบเริ่มเบลอเมื่อเกิน 10 ม. แต่สีกับรูปทรงยังเห็น':'');
+ $('bleedRow').hidden=!ph;$('bleed').disabled=z.n>1;$('bleed').checked=z.full;$('papermsg').hidden=!ph;
+ $('papermsg').textContent='ในหน้าต่างพิมพ์ เลือกชนิดกระดาษเป็น Photo ขนาด '+(z.photo?S.size.replace('x','×')+' นิ้ว':'A4')+' และคุณภาพสูงสุด'+(z.full?' แล้วเปิด Borderless ด้วย ถ้าเครื่องพิมพ์ไม่รองรับ ขอบป้ายจะขาด':'')+(z.n>1?' · หลายใบต่อแผ่นพิมพ์เต็มขอบไม่ได้ ต้องเหลือขอบไว้ตัด':'');
+ const st=[],hs=S.holes!=='0';if(lam&&ph)st.push('รอหมึกแห้งสนิทก่อนเคลือบ และลองเคลือบหนึ่งแผ่นก่อน กระดาษโฟโต้บางชนิดพองเมื่อโดนร้อน');
+ const both=z.bot?'ด้านบนและล่าง':'ด้านบน',pouch=z.photo?S.size.replace('x','×')+' นิ้ว':'A4';
+ if(lam){if(z.n>1||hs)st.push('ตัดตามเส้นประ แล้วทิ้งส่วนสีเทา');
+  st.push('วางในซองเคลือบ '+pouch+(hs?' เว้นฟิล์มใส'+both+'ป้าย 2 ซม. ไว้เจาะรู':' ให้อยู่กลางซอง')+(z.n>1?' ป้ายแต่ละใบห่างกัน 8 มม.':''));
+  st.push(z.n>1?'เคลือบ แล้วตัดฟิล์มกลางช่องว่างระหว่างป้าย ให้เหลือฟิล์มรอบกระดาษอย่างน้อย 3 มม.':'เคลือบ ถ้าตัดฟิล์ม ให้เหลือรอบกระดาษอย่างน้อย 3 มม.')}
+ else if(z.n>1)st.push('ตัดตรงตามเส้นประ มีขอบขาว 5 มม. ไม่ต้องตัดชิดลาย');
+ if(hs)st.push('เล็งขีดกลางของที่เจาะ 2 รูให้ตรงสามเหลี่ยม ดันเข้าให้สุด แล้วเจาะ'+(lam?'บนฟิล์มใส':'')+both+(lam?' รูไม่โดนกระดาษ น้ำจึงไม่เข้า':' ถ้าติดกลางแจ้งควรเคลือบ เพราะน้ำซึมเข้าทางรูได้'));
+ if(lam)st.push('ใช้ฟิล์มแบบด้าน จะสะท้อนแสงน้อยกว่าแบบเงา สแกน QR ง่ายกว่า');$('finmsg').innerHTML=st.map(t=>`<li>${t}</li>`).join('');
+ const sk=cur&&S.stock==='color'&&stockOf(cur.o),M=$('stockmsg');M.hidden=!sk;
+ if(sk)M.innerHTML=`<i style="background:${sk.c}"></i>`+(sk.c==='#FFFFFF'?`งวดนี้ใช้กระดาษขาว เพราะสัญลักษณ์เป็นสีขาว พิมพ์บนกระดาษสีเข้มไม่ได้ (เครื่องพิมพ์ทั่วไปไม่มีหมึกขาว) ระบบจะพิมพ์พื้น${sk.ink}ให้`:`งวดนี้ใช้กระดาษสี${sk.n} (ใกล้เคียง ${sk.c}) ระบบจะพิมพ์เฉพาะหมึกสี${sk.ink} อย่าใช้กระดาษสีอื่น เพราะลายจะไม่ตรงกับหน้าตรวจป้าย · รูป PNG เป็นภาพตัวอย่างที่มีสีกระดาษ ถ้าจะพิมพ์ให้ใช้ปุ่มพิมพ์หรือ PDF`);
  const km=$('keymsg');km.className='hint';
  if(!S.secret){km.textContent=lost?'กรอกรหัสลับเดิมของโครงการก่อน รอบที่แล้วไม่ได้เลือกให้จำไว้':'กรอกรหัสลับก่อนออกป้าย';km.classList.add('bad')}
  else if(S.secret===DEMO){km.textContent='กำลังใช้รหัสตัวอย่าง กด “สุ่ม” แล้วจดเก็บไว้ก่อนใช้จริง';km.classList.add('bad')}
@@ -3227,11 +3275,12 @@ function show(){
  $('pager').hidden=houses.length<2;$('pageNo').textContent=houses[at]?`${houses[at].house} (${at+1}/${houses.length})`:'';
  if(!cur){showDNS();$('view').innerHTML='<p style="align-self:center">กรอกรหัสลับโครงการเพื่อสร้างป้าย</p>';$('note').textContent='';$('diff').innerHTML='';$('ratio').textContent='';$('cardView').innerHTML='';$('vkey').textContent='กรอกรหัสลับโครงการในหน้า “ออกป้าย” ก่อน';verify();return}
  const h=houses[at],m=S.mode,V=$('view'),fig=(cls,s,cap)=>`<figure class="${cls}">${s}${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
- if(m==='far')V.innerHTML=fig('scene',scene(),'ขนาดเท่าที่ตาเห็นจริงโดยประมาณ')+fig('zoom',simSign(cur,h,'far'),'ขยายดูรายละเอียดที่เหลือ');
+ if(m==='sheet'){const n=sz().n,i=Math.floor(at/n)*n,a=sheet(houses.slice(i,i+n));V.innerHTML=fig('one',wrap(a.w,a.h,a.kids,'role="img" aria-label="แผ่นพิมพ์พร้อมเส้นตัด"'))}
+ else if(m==='far')V.innerHTML=fig('scene',scene(),'ขนาดเท่าที่ตาเห็นจริงโดยประมาณ')+fig('zoom',simSign(cur,h,'far'),'ขยายดูรายละเอียดที่เหลือ');
  else if(m==='cmp'){const t=$('through').value;V.innerHTML=(cur.prev?fig('two',simSign(cur.prev,{house:h.house,code:cur.prevCode[at]},t),'งวดก่อน '+cur.prev.cy.text+' หมดอายุ'):'')+fig('two',simSign(cur,h,t),'งวดนี้ '+cur.cy.text)}
  else V.innerHTML=fig('one',simSign(cur,h,m==='gray'?$('cvd').value:m));
  const p=PAL[cur.o.c],rN=cr(lum(p.g),lum(p.k)),rF=cr(faded(p.g),faded(p.k));
- $('note').textContent={normal:cur.empty?'ยังไม่มีบ้านเลขที่':'',far:'จำลองสายตาระดับ 20/40 และภาพลากจากรถวิ่งแบบประมาณ ใช้เทียบป้าย ไม่ใช่แทนการทดสอบที่ถนนจริง',fade:'สีเหลือ 40% และความสดลดครึ่งหนึ่ง',gray:'',cmp:'พื้นสว่างกับพื้นมืดสลับกันทุกงวด จึงแยกออกแม้สีซีดหรือถ่ายเป็นขาว-ดำ'}[m];
+ $('note').textContent={normal:cur.empty?'ยังไม่มีบ้านเลขที่':'',far:'จำลองสายตาระดับ 20/40 และภาพลากจากรถวิ่งแบบประมาณ ใช้เทียบป้าย ไม่ใช่แทนการทดสอบที่ถนนจริง',fade:'สีเหลือ 40% และความสดลดครึ่งหนึ่ง',gray:'',sheet:'เส้นประคือแนวตัด ตัดตรงยาวทั้งแผ่น'+(sz().lam?' ส่วนสีเทาตัดทิ้ง':''),cmp:'พื้นสว่างกับพื้นมืดสลับกันทุกงวด จึงแยกออกแม้สีซีดหรือถ่ายเป็นขาว-ดำ'}[m];
  const tri=[cur.prev,cur,cur.next],cell=(f)=>tri.map(d=>`<td>${d?f(d):'–'}</td>`).join('');
  $('diff').innerHTML=[['สี',d=>PAL[d.o.c].n+'/'+PAL[d.o.c].i],['รูป',d=>GLY[d.o.g][1]],['กรอบ',d=>FRM[d.o.f][1]],['เลข',d=>d.cy.badge],['พื้น',d=>PAL[d.o.c].light?'สว่าง':'มืด']].map(([t,f])=>`<tr><th>${t}</th>${cell(f)}</tr>`).join('');
  $('ratio').textContent=`ความเปรียบต่างของป้ายงวดนี้ ${rN.toFixed(1)}:1 หลังสีซีด 60% เหลือ ${rF.toFixed(1)}:1`;
@@ -3277,7 +3326,7 @@ const blobOf=(cv,t,q)=>new Promise((r,j)=>cv.toBlob(b=>b?r(b):j(Error('blob')),t
 async function pdf(n,make,dpi,tick){ // PDF แบบภาพเต็มหน้า ขนาดหน้าเป็นมิลลิเมตรจริง
  const parts=[],off=[];let len=0;const add=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length},obj=(i,s)=>{off[i]=len;add(i+' 0 obj\n'+s)};
  add('%PDF-1.4\n%\u00e2\u00e3\n');const cv=document.createElement('canvas'),pg=[];
- for(let i=0;i<n;i++){const s=make(i);raster(s.w,s.h,s.kids,dpi,cv);const j=new Uint8Array(await(await blobOf(cv,'image/jpeg',.88)).arrayBuffer()),a=3+i*3,w=f2(s.w/25.4*72),h=f2(s.h/25.4*72),c=`q ${w} 0 0 ${h} 0 0 cm /I Do Q`;pg.push(a+' 0 R');
+ for(let i=0;i<n;i++){const s=make(i);raster(s.w,s.h,s.kids,dpi,cv);const j=new Uint8Array(await(await blobOf(cv,'image/jpeg',S.paper==='photo'?.95:.88)).arrayBuffer()),a=3+i*3,w=f2(s.w/25.4*72),h=f2(s.h/25.4*72),c=`q ${w} 0 0 ${h} 0 0 cm /I Do Q`;pg.push(a+' 0 R');
   obj(a,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</I ${a+1} 0 R>>>>/Contents ${a+2} 0 R>>\nendobj\n`);
   obj(a+1,`<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`);add(j);add('\nendstream\nendobj\n');
   obj(a+2,`<</Length ${c.length}>>\nstream\n${c}\nendstream\nendobj\n`);tick?.(i+1);await new Promise(r=>setTimeout(r))}
@@ -3287,8 +3336,8 @@ async function pdf(n,make,dpi,tick){ // PDF แบบภาพเต็มหน
 const safe=s=>s.replace(/[^\p{L}\p{M}\p{N}._-]+/gu,'-');
 async function job(btn,out,fn){const t=btn.textContent;btn.disabled=true;$(out).textContent='กำลังสร้างไฟล์…';try{await fn(s=>$(out).textContent=s);$(out).textContent='สร้างไฟล์แล้ว'}catch(e){$(out).textContent=e.message==='nodl'?'หน้านี้ดาวน์โหลดไม่ได้ในมุมมองนี้ ให้เปิดจากบัญชีเจ้าของ หรือใช้ไฟล์ HTML':'ยังไม่ได้บันทึกไฟล์ ลองกดอีกครั้ง'}finally{btn.disabled=false;btn.textContent=t}}
 const cardP=()=>{const c=card();return{w:c.w,h:c.h,kids:c.kids}};
-$('pngBtn').onclick=e=>job(e.target,'msg',async()=>{const z=SZ[S.size],h=houses[at];await saveFile(await blobOf(raster(z.W,z.H,sign(z.W,z.H,cur.o,cur.cy,h),300),'image/png'),`ป้าย_${safe(h.house)}_${cur.cy.id}.png`)});
-const pdfSigns=e=>job(e.target,'msg',async say=>{const c=chunks();await saveFile(await pdf(c.length,i=>sheet(c[i]),200,i=>say(`กำลังสร้างหน้า ${i}/${c.length}`)),`ป้าย_${cur.cy.id}_${S.size}_${houses.length}หลัง.pdf`)});
+$('pngBtn').onclick=e=>job(e.target,'msg',async()=>{const z=sz(),h=houses[at];await saveFile(await blobOf(raster(z.W,z.H,onStock(sign(z.W,z.H,cur.o,cur.cy,h),cur.o),300),'image/png'),`ป้าย_${safe(h.house)}_${cur.cy.id}.png`)});
+const pdfSigns=e=>job(e.target,'msg',async say=>{const c=chunks();await saveFile(await pdf(c.length,i=>sheet(c[i]),S.paper==='photo'?300:200,i=>say(`กำลังสร้างหน้า ${i}/${c.length}`)),`ป้าย_${cur.cy.id}_${S.size}_${houses.length}หลัง.pdf`)});
 const pdfCard=e=>job(e.target,'cmsg',async()=>saveFile(await pdf(1,cardP,250),`การ์ดรถขยะ_${cur.cy.id}.pdf`));
 $('pdfBtn').onclick=pdfSigns;$('cPdf').onclick=pdfCard;
 $('cPng').onclick=e=>job(e.target,'cmsg',async()=>{const c=card();await saveFile(await blobOf(raster(c.w,c.h,c.kids,250),'image/png'),`การ์ดรถขยะ_${cur.cy.id}.png`)});
@@ -3298,11 +3347,11 @@ function showDNS(){const no=gate();$('dnsN').value=no?'':'_key.'+siteHost();$('d
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const i=$(b.dataset.copy);try{await navigator.clipboard.writeText(i.value);b.textContent='แล้ว';setTimeout(()=>b.textContent='คัดลอก',1500)}catch{i.focus();i.select()}});
 if(framed)$('dnsBtn').hidden=true;
 $('dnsBtn').onclick=async()=>{const M=$('dnsmsg'),say=(t,c)=>{M.textContent=t;M.className='hint '+c};say('กำลังเช็ก…','');try{const k=await dnsKeys(siteHost()),m=k.find(x=>x.k===cur.pub);say(!k.length?'ยังไม่เจอเรคคอร์ด ถ้าเพิ่งใส่อาจต้องรอสักพัก':!m?'เจอเรคคอร์ด แต่เป็นของรหัสลับชุดอื่น':m.n!==S.project.trim()?'รหัสตรงแล้ว แต่ชื่อโครงการใน DNS เป็น “'+m.n+'”':'ตรงแล้ว สแกนป้ายได้เลย',m?'ok':'bad')}catch{say('ต่อเน็ตไม่ได้ ลองใหม่','bad')}};
-const staffLink=()=>S.site+'/office/?openExternalBrowser=1&'+[['project',S.project.trim()],['prefix',S.prefix],['cycle',S.type],['size',S.size]].map(([k,v])=>k+'='+encodeURIComponent(v)).join('&')+'#secret='+encodeURIComponent(S.secret);
+const staffLink=()=>S.site+'/office/?openExternalBrowser=1&'+[['project',S.project.trim()],['prefix',S.prefix],['cycle',S.type],['size',S.size],...finQ()].map(([k,v])=>k+'='+encodeURIComponent(v)).join('&')+'#secret='+encodeURIComponent(S.secret);
 $('linkBtn').onclick=async()=>{const M=$('linkmsg'),no=gate(),o=$('linkOut');M.classList.toggle('bad',!!no);o.hidden=true;if(no){M.textContent=no;return}const u=staffLink();
  try{await navigator.clipboard.writeText(u);M.textContent='คัดลอกแล้ว ลิงก์เปิดที่ '+S.site.replace(/^https?:\/\//,'')+' ใครได้ลิงก์ไปก็ออกป้ายได้'}catch{o.value=u;o.hidden=false;o.focus();o.select();M.textContent='คัดลอกอัตโนมัติไม่ได้ ให้คัดลอกจากช่องนี้'}};
 function buildPrint(){if(!cur)return;const isCard=!$('v-card').hidden;if(!isCard&&cur.empty)return;const pg=isCard?[card()]:chunks().map(sheet),a=pg[0];
- $('page').textContent=`@page{size:A4 ${a.w>a.h?'landscape':'portrait'};margin:0}#print>div{width:${a.w}mm;height:${a.h-.2}mm}`;
+ $('page').textContent=`@page{size:${!isCard&&SZ[S.size].photo?a.w+'mm '+a.h+'mm':'A4 '+(a.w>a.h?'landscape':'portrait')};margin:0}#print>div{width:${a.w}mm;height:${a.h-.2}mm}`;
  $('print').innerHTML=pg.map(p=>`<div>${wrap(p.w,p.h,p.kids,`width="${p.w}mm" height="${p.h}mm"`)}</div>`).join('')}
 addEventListener('beforeprint',buildPrint);addEventListener('afterprint',()=>$('print').innerHTML='');
 for(const[i,o]of[['printBtn','pdfBtn'],['cPrint','cPdf']]){if(framed){$(i).hidden=true;$(o).className='go'}else $(i).onclick=()=>window.print()}
@@ -3318,7 +3367,8 @@ $('secret').oninput=e=>{S.secret=e.target.value;soon()};$('remember').onchange=e
 $('lkNo').onclick=()=>$('lk').hidden=true;$('lkBack').onclick=()=>{S.secret=hold;hold='';S.remember=true;$('lk').hidden=true;fillForm();update()};
 $('eye').onclick=()=>{const s=$('secret'),v=s.type==='password';s.type=v?'text':'password';$('eye').textContent=v?'ซ่อน':'ดู'};
 $('rnd').onclick=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(20));S.secret=[...r].map((b,i)=>(i&&i%5===0?'-':'')+A[b%32]).join('');$('secret').value=S.secret;$('secret').type='text';$('eye').textContent='ซ่อน';update()};
-for(const k of['type','batch','size','modes'])$(k).onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(!v)return;if(k==='modes'){S.mode=v;show();return}S[k]=v;if(k==='type'){S.x=nearest(v);fillPer()}at=0;update()};
+$('bleed').onchange=e=>{S.bleed=e.target.checked;update()};
+for(const k of['type','batch','size','paper','stock','lam','holes','modes'])$(k).onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(!v)return;if(k==='modes'){S.mode=v;show();return}S[k]=v;if(k==='type'){S.x=nearest(v);fillPer()}fixFin();if(k==='type'||k==='batch')at=0;update()};
 for(const k of['per','year'])$(k).onchange=()=>{const x=(+$('year').value-Y0)*per(S.type)+ +$('per').value;S.x=x;fillV();update()};
 for(const k of['dist','speed','light','cvd','through'])$(k).oninput=show;
 // เปิดหน้าค้างข้ามวัน/ข้ามปี: คิดวันที่ใหม่เมื่อกลับมา
