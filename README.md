@@ -53,37 +53,47 @@ Content: v=bp1; k=<กุญแจสาธารณะ Ed25519 hex 64 ตัว
 
 ## Architecture
 
+> มุมมองในเอกสารนี้แยกหน้าที่กันชัดเจน: **Architecture** = องค์ประกอบ, hosting และ trust boundary
+> (อะไรอยู่ที่ไหน ใครถือกุญแจอะไร), **Sequence diagram** = ลำดับการแลกเปลี่ยนข้อมูลเชิงเทคนิคของ
+> ออกป้ายและตรวจป้าย, **Swimlane** = ใครรับผิดชอบขั้นตอนไหนและตัดสินใจตรงไหนในกระบวนการใช้งาน
+
 ```mermaid
-flowchart LR
-    subgraph Client["Browser (client-side only)"]
-        Office["/office/<br/>ออกป้าย · การ์ดรถ · ตรวจป้าย"]
-        Verifier["/<br/>ตรวจป้ายส่วนกลาง"]
-        Crypto["Web Crypto<br/>+ noble-ed25519<br/>+ qrcode-generator<br/>+ jsQR"]
+flowchart TB
+    subgraph OfficeBrowser["Browser — /office/ (เจ้าหน้าที่)"]
+        OfficeApp["Static HTML/JS<br/>ออกป้าย · การ์ดรถ · ตรวจ QR/6 หลัก"]
+        OfficeLibs["Web Crypto · noble-ed25519<br/>qrcode-generator · jsQR"]
+        OfficeStore[("localStorage<br/>ฟอร์ม · แคชคีย์ · จำรหัสลับ (ถ้าเลือก)")]
+        OfficeApp --- OfficeLibs
+        OfficeApp --- OfficeStore
     end
 
-    subgraph CF["Cloudflare"]
-        Worker["Worker: baanpass<br/>Static Assets จาก public/<br/>baanpass.panudet.dev"]
-        DNS["DNS zone panudet.dev<br/>TXT _key.baanpass.panudet.dev"]
-        DoH["DoH JSON API<br/>cloudflare-dns.com · dns.google"]
+    subgraph VerifyBrowser["Browser — / (ผู้ตรวจ)"]
+        VerifyApp["Static HTML/JS<br/>ตรวจ QR"]
+        VerifyLibs["Web Crypto · noble-ed25519<br/>jsQR"]
+        VerifyStore[("localStorage<br/>แคชคีย์ล่าสุด")]
+        VerifyApp --- VerifyLibs
+        VerifyApp --- VerifyStore
     end
 
-    Staff["เจ้าหน้าที่"] --> Office
-    Public["ผู้ตรวจ / รถเก็บขยะ"] --> Verifier
+    subgraph Edge["Cloudflare Edge"]
+        Worker["Worker: baanpass<br/>Static Assets public/ · _headers<br/>baanpass.panudet.dev"]
+        DNS["DNS zone panudet.dev<br/>TXT _key.baanpass.panudet.dev<br/>v=bp1 · k={pubhex} · n={project}"]
+    end
 
-    Office --> Worker
-    Verifier --> Worker
+    DoH["DoH resolvers<br/>cloudflare-dns.com · dns.google"]
+    Staff["เจ้าหน้าที่<br/>ตั้ง/แก้ TXT ผ่าน Cloudflare Dashboard"]
 
-    Office --> Crypto
-    Verifier --> Crypto
-
-    Office -->|"ถาม/เช็ก TXT _key.host"| DoH
-    Verifier -->|"ถาม TXT _key.host"| DoH
-    DoH --> DNS
-
-    Office -.->|"ป้ายที่พิมพ์แล้ว + QR"| Sign["ป้ายบนรั้ว / ถังขยะ"]
-    Sign -->|"สแกน QR"| Verifier
-    Office -.->|"ลิงก์ ?s=... หรือรหัส 6 หลัก"| Verifier
+    OfficeApp -->|HTTPS static assets| Worker
+    VerifyApp -->|HTTPS static assets| Worker
+    OfficeApp -->|DoH JSON TXT| DoH
+    VerifyApp -->|DoH JSON TXT| DoH
+    DoH -->|DNS query| DNS
+    Staff -.->|ครั้งแรก / หมุนกุญแจ| DNS
 ```
+
+**ขอบเขตความเชื่อถือ (trust boundary):** รหัสลับโครงการอยู่ในเบราว์เซอร์ของเจ้าหน้าที่เท่านั้น
+(ไม่ถูกส่งไป Worker หรือ DNS) ส่วนกุญแจสาธารณะกับชื่อโครงการเป็นข้อมูลสาธารณะที่เก็บใน DNS TXT
+และ `public/` เป็นไฟล์สแตติกที่ทุกคนดาวน์โหลดได้
 
 ### ลำดับการออกป้าย (Signing / Issue)
 
@@ -140,46 +150,57 @@ sequenceDiagram
 ### Flowchart การใช้งาน (Swimlane แยก stakeholder)
 
 ```mermaid
-flowchart LR
+swimlane-beta TB
     subgraph Staff["เจ้าหน้าที่ (Staff)"]
-        direction TB
-        S1["เปิด /office/"] --> S2["กรอกรหัส / รับลิงก์"]
-        S2 --> S3{"เลือกหน้าจอ"}
-        S3 --> S4["ออกป้าย: งวด · บ้าน/CSV · ขนาด"]
-        S3 --> S5["การ์ดรถขยะ"]
-        S3 --> S6["ตรวจป้าย"]
-        S4 --> S7["พิมพ์/แจกป้าย<br/>PDF · PNG · การ์ด"]
-        S4 --> S8["คัดลอก DNS TXT<br/>ไปตั้งใน Cloudflare"]
+        S1["เปิด /office/<br/>กรอกรหัส หรือรับลิงก์"]
+        S2{"เลือกหน้าจอ"}
+        S3["ออกป้าย: งวด · บ้าน/CSV · ขนาด"]
+        S4["คัดลอก DNS TXT<br/>ไปตั้งใน Cloudflare"]
+        S5["พิมพ์ / แจกจ่าย<br/>ป้าย · PDF · PNG · การ์ดรถ"]
     end
 
     subgraph Office["ระบบ /office/ (Web App)"]
-        direction TB
-        O1["ตรวจ gate + fingerprint"] --> O2["สร้างลายงวด + QR Ed25519<br/>+ code6"]
-        O2 --> O3["สร้าง SVG / PNG / PDF<br/>+ การ์ดรถ"]
-        O2 --> O4{"DNS TXT ตรงกับคีย์?"}
-        O1 --> O5["ตรวจ QR / รหัส 6 หลัก"]
+        O1{"รหัสลับถูกต้อง?"}
+        O2["สร้างลายงวด + QR Ed25519<br/>+ code6"]
+        O3["สร้าง SVG / PNG / PDF<br/>+ การ์ดรถ"]
+        O4{"DNS TXT ตรงกับคีย์?"}
+        O5["ตรวจ QR / รหัส 6 หลัก<br/>(ใช้รหัสลับ/คีย์ในเครื่อง)"]
     end
 
     subgraph DNSLane["Cloudflare DNS"]
-        direction TB
         D1["TXT _key.{host}<br/>v=bp1, k={pubhex}, n={project}"]
     end
 
     subgraph VerifyLane["ผู้ตรวจ / หน้า / (Verifier)"]
-        direction TB
-        V1["สแกน QR / อัปโหลดรูป<br/>หรือเปิดลิงก์ ?s="] --> V2["ดึงกุญแจผ่าน DoH"]
-        V2 --> V3["ตรวจ Ed25519 + ช่วงงวด"]
-        V3 --> V4{"ผลการตรวจ"}
-        V4 --> V5["ผ่าน: ป้ายถูกต้อง"]
-        V4 --> V6["เตือน: หมดอายุ/ล่วงหน้า"]
-        V4 --> V7["ปฏิเสธ: ปลอม/อ่านไม่ได้"]
+        V1["สแกน QR / อัปโหลดรูป<br/>หรือเปิดลิงก์ ?s="]
+        V2["ดึงกุญแจผ่าน DoH<br/>ตรวจ Ed25519 + ช่วงงวด"]
+        V3{"ผลการตรวจ"}
+        V4["ผ่าน: ป้ายถูกต้อง"]
+        V5["เตือน: หมดอายุ/ล่วงหน้า"]
+        V6["ปฏิเสธ: ปลอม/อ่านไม่ได้"]
+        V1 --> V2
+        V2 --> V3
+        V3 --> V4
+        V3 --> V5
+        V3 --> V6
     end
 
-    Staff <-->|ใช้ /office/ · รับป้าย + QR + ไฟล์| Office
-    Office -->|เช็ก TXT| DNSLane
-    Staff -->|ตั้ง TXT| DNSLane
-    DNSLane -->|DoH TXT| VerifyLane
-    Office -->|QR / ?s= / รหัส 6 หลัก| VerifyLane
+    S1 --> O1
+    O1 -->|ไม่ถูกต้อง| S1
+    O1 -->|ผ่าน| S2
+    S2 -->|ออกป้าย| S3
+    S2 -->|การ์ดรถ| O3
+    S2 -->|ตรวจป้าย| O5
+    S3 --> O2
+    O2 --> O4
+    O4 -->|ยังไม่มี/ไม่ตรง| S4
+    S4 --> D1
+    D1 --> O4
+    O4 -->|ตรง| O3
+    O3 --> S5
+    S5 -.->|QR บนป้าย| V1
+    D1 -->|DoH TXT| V2
+    O5 --> V3
 ```
 
 ## โครงสร้างโปรเจกต์
